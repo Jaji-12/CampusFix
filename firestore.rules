@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'admin'; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /users/{u} {
+      allow read: if signedIn() && (request.auth.uid == u || isAdmin());
+      allow create: if signedIn() && request.auth.uid == u && request.resource.data.role == 'student'; // nobody can self-assign admin
+      allow update: if isAdmin();
+    }
+    match /counters/{c} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.resource.data.value == (resource == null ? 1 : resource.data.value + 1);
+    }
+    match /issues/{id} {
+      allow read: if signedIn();   // needed so students can support each other's issues
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.status == 'Pending';
+      allow update: if isAdmin()
+        // community support: any student may only add themselves
+        || (signedIn() && changed().hasOnly(['supporterIds']) && request.auth.uid in request.resource.data.supporterIds)
+        // owner may confirm resolution or reopen
+        || (signedIn() && resource.data.userId == request.auth.uid
+            && changed().hasOnly(['status','statusHistory','studentConfirmed'])
+            && request.resource.data.status in ['Pending', resource.data.status]);
+      allow delete: if isAdmin();
+    }
+  }
+}

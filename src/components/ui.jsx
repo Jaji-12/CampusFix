@@ -1,0 +1,14 @@
+import {Wifi,FlaskConical,School,Wrench,Loader2,CheckCircle2,Clock,AlertCircle} from 'lucide-react';
+export const catIcon={Lab:FlaskConical,Classroom:School,'Wi-Fi':Wifi,Maintenance:Wrench};
+export const Cat=({c})=>{const I=catIcon[c]||Wrench;return <span className="inline-flex items-center gap-1.5 text-sm font-medium text-navy"><I size={16} className="text-electric"/>{c}</span>};
+const sc={Pending:'bg-amber-50 text-amber-700 border-amber-200','In Progress':'bg-blue-50 text-blue-700 border-blue-200',Resolved:'bg-emerald-50 text-emerald-700 border-emerald-200'};
+const si={Pending:Clock,'In Progress':Loader2,Resolved:CheckCircle2};
+export const StatusBadge=({s})=>{const I=si[s]||Clock;return <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${sc[s]}`}><I size={12}/>{s}</span>};
+const pc={Low:'bg-slate-100 text-slate-600 border-slate-200',Medium:'bg-orange-50 text-orange-700 border-orange-200',High:'bg-red-50 text-red-700 border-red-200'};
+export const PriorityBadge=({p})=><span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${pc[p]}`}>{p}</span>;
+export const Stat=({label,value,icon:I,tone='text-electric bg-blue-50'})=><div className="card flex items-center gap-4"><div className={`rounded-xl p-3 ${tone}`}><I size={22}/></div><div><div className="text-2xl font-extrabold text-navy">{value}</div><div className="text-sm text-slate-500">{label}</div></div></div>;
+export const Spinner=()=><div className="flex justify-center py-16"><Loader2 className="animate-spin text-electric" size={32}/></div>;
+export const Empty=({text})=><div className="card text-center text-slate-500 py-10">{text}</div>;
+export const Msg=({m})=>m?<div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${m.ok?'bg-emerald-50 text-emerald-700':'bg-red-50 text-red-700'}`}>{m.ok?<CheckCircle2 size={16}/>:<AlertCircle size={16}/>}{m.text}</div>:null;
+export const Field=({label,error,children})=><div><label className="label">{label}</label>{children}{error&&<p className="mt-1 text-xs text-red-600">{error}</p>}</div>;
+export const fmt=t=>new Date(t).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
